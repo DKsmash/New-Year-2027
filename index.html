@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<meta name="claude:search" content="Новогодняя открытка-розыгрыш: сначала шуточный «взлом» в терминале, затем кнопка секретного сообщения, поздравление на разных языках, салют и музыка.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-family:ui-monospace,Menlo,Consolas,monospace;color:#3f6}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#term{position:relative;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;box-sizing:border-box;font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all;text-shadow:0 0 6px #0f4}
+.red{color:#f33;text-shadow:0 0 8px #f00}
+#alert{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:92%;max-width:460px;min-height:220px;box-sizing:border-box;display:none;place-content:center;text-align:center;font-size:28px;font-weight:700;line-height:1.4;color:#fff;background:#e0001b;border:4px solid #fff;border-radius:16px;padding:28px 18px;box-shadow:0 0 50px #f00}
+#btn{position:fixed;left:50%;top:44%;transform:translateX(-50%);display:none;width:280px;height:100px;padding:16px 10px 0;border:4px solid #5a2e12;border-radius:6px 10px 5px 12px;background:repeating-linear-gradient(#a8622e 0 22px,#8c4c20 22px 25px);color:#fff4d6;font:italic 700 22px/1.2 Georgia,serif;text-shadow:0 2px 3px #000;box-shadow:0 8px 24px #000a;cursor:pointer}
+#btn:active{filter:brightness(1.2)}
+#btn:before{content:'';position:absolute;left:-12px;right:-12px;top:-14px;height:42px;background:linear-gradient(#fff 0 20px,transparent 20px),radial-gradient(ellipse 9px 20px at 50% 18px,#fff 96%,transparent) 0 0/46px 42px,radial-gradient(circle at 50% 17px,#fff 9px,transparent 10px) 0 0/27px 42px;border-radius:16px 20px 0 0;filter:drop-shadow(0 2px 1px #9bd)}
+#btn i{position:absolute;top:100%;width:2px;height:28px;background:#fd4}
+#btn i:after{content:'';position:absolute;top:100%;left:-13px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e0213a 35%,#80001a)}
+#btn i:nth-of-type(1){left:34px}
+#btn i:nth-of-type(2){left:132px;height:48px}
+#btn i:nth-of-type(2):after{background:radial-gradient(circle at 35% 30%,#fff,#f5b820 35%,#8a5a00)}
+#btn i:nth-of-type(3){right:34px;height:20px}
+#btn i:nth-of-type(3):after{background:radial-gradient(circle at 35% 30%,#fff,#1ea15a 35%,#05502a)}
+#card{position:fixed;left:0;right:0;bottom:8%;display:none;padding:0 24px;text-align:center;color:#ffd978;font:26px/1.4 Georgia,serif;text-shadow:0 0 16px #000}
+</style></head><body>
+<canvas id="c"></canvas><div id="term"></div><div id="alert"></div>
+<button id="btn">Секретное<br>сообщение<i></i><i></i><i></i></button>
+<div id="card"></div>
+<script>
+// ===== МЕНЯЙ ЗДЕСЬ =====
+const NAME = "";  // имя получателя, например "Аня"
+// Сцены: [фигура, подпись]
+const SCENES = [
+ ['tree', 'Пусть в доме будет уютно'],
+ ['gift', 'Пусть приятных сюрпризов будет много'],
+ ['man',  'Пусть зима радует, а не морозит'],
+ ['star', 'Пусть желания сбываются'],
+ ['2027', 'Здоровья, удачи и ярких событий'],
+ ['hny',  'С Новым 2027 годом! 🎄']
+];
+// =======================
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cv=$('c'),g=cv.getContext('2d');let W,H,mode='hack',parts=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+size();onresize=size;
+const snow=Array.from({length:90},()=>[Math.random(),Math.random(),1+Math.random()*2]);
+function draw(){
+ if(mode=='snow'){g.fillStyle='#07102a';g.fillRect(0,0,W,H);g.fillStyle='#fff';
+  snow.forEach(s=>{s[1]=(s[1]+s[2]*.0007)%1;g.beginPath();g.arc(s[0]*W,s[1]*H,s[2],0,7);g.fill()});
+  parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l--;g.globalAlpha=p.l/70;g.fillStyle=p.c;g.fillRect(p.x,p.y,3,3)});g.globalAlpha=1}
+ drawDots();requestAnimationFrame(draw)}
+let dots=[];
+function shape(k){const S=300,o=document.createElement('canvas');o.width=o.height=S;const x=o.getContext('2d');
+ const poly=(c,pts)=>{x.fillStyle=c;x.beginPath();pts.forEach(p=>x.lineTo(...p));x.fill()},
+ box=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},ball=(c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()},
+ star=(a,b,r)=>poly('#fd4',Array.from({length:10},(_,i)=>{const q=i*Math.PI/5-Math.PI/2,d=i%2?r*.42:r;return[a+Math.cos(q)*d,b+Math.sin(q)*d]}));
+ if(k=='tree'){[[40,110,55],[80,175,85],[125,245,115]].forEach(([t,b,w])=>poly('#2d6',[[150,t],[150+w,b],[150-w,b]]));box('#a63',132,245,36,40);star(150,35,28);
+  [[130,95],[175,150],[115,160],[190,220],[100,225],[150,200]].forEach(p=>ball('#f34',...p,9))}
+ if(k=='gift'){box('#e24',60,130,180,140);box('#f46',45,100,210,35);box('#fd4',135,100,30,170);x.strokeStyle='#fd4';x.lineWidth=16;
+  [[115,75],[185,75]].forEach(p=>{x.beginPath();x.arc(...p,27,0,7);x.stroke()})}
+ if(k=='man'){ball('#fff',150,220,70);ball('#fff',150,125,48);ball('#fff',150,60,34);box('#38f',115,15,70,22);box('#f34',110,88,80,14);
+  poly('#f80',[[150,60],[200,70],[150,74]]);[135,162].forEach(a=>ball('#000',a,50,6))}
+ if(k=='star')star(150,155,140);
+ if(k=='2027'||k=='hny'){x.fillStyle='#fd4';x.textAlign='center';x.textBaseline='middle';
+  if(k=='2027'){x.font='bold 112px sans-serif';x.fillText(k,150,150)}
+  else{x.font='bold 66px sans-serif';['С Новым','годом!'].forEach((t,i)=>x.fillText(t,150,110+i*85))}}
+ const d=x.getImageData(0,0,S,S).data,out=[],m=Math.min(W*.92,H*.6)/S;
+ for(let b=0;b<S;b+=5)for(let a=0;a<S;a+=5){const i=(b*S+a)*4;if(d[i+3]>128&&d[i]+d[i+1]+d[i+2]>60)out.push([W/2+(a-150)*m,H*.4+(b-150)*m,`rgb(${d[i]},${d[i+1]},${d[i+2]})`])}
+ return out}
+function form(k){const t=shape(k).sort(()=>Math.random()-.5);
+ dots=t.map(([tx,ty,c],i)=>{const q=dots[i]||{x:Math.random()*W,y:Math.random()*H};return{x:q.x,y:q.y,tx,ty,c}})}
+function drawDots(){dots.forEach(q=>{q.x+=(q.tx-q.x)*.06;q.y+=(q.ty-q.y)*.06;g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,2.4,0,7);g.fill()})}
+draw();
+function boom(){const x=W*(.15+Math.random()*.7),y=H*(.1+Math.random()*.35),c=`hsl(${Math.random()*360},100%,65%)`;
+ for(let i=0;i<60;i++){const a=Math.random()*7,s=Math.random()*3.5;parts.push({x,y,c,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:70})}}
+function line(t,red){const d=document.createElement('div');d.textContent=t;if(red)d.className='red';$('term').append(d);
+ while($('term').children.length>60)$('term').firstChild.remove()}
+const hex=n=>Array.from({length:n},()=>(Math.random()*16|0).toString(16)).join('');
+async function flood(n){const f=[
+ ()=>`0x${hex(8)}  ${hex(4)} ${hex(4)} ${hex(4)} ${hex(4)}`,
+ ()=>`[+] injecting payload_${hex(4)}.bin ... OK`,
+ ()=>`root@ghost:~# ./bypass --port ${Math.random()*9999|0} --force`,
+ ()=>`decrypt(key="${hex(20)}") => SUCCESS`,
+ ()=>`for(node of net){ node.override(0x${hex(6)}); }`];
+ for(let i=0;i<n;i++){line(f[Math.random()*f.length|0]());await wait(60)}}
+async function bar(label){line('');const d=$('term').lastChild;d.className='red';
+ for(let p=0;p<=100;p+=4){d.textContent=`${label} [${'█'.repeat(p/5|0).padEnd(20,'░')}] ${p}%`;await wait(60)}}
+async function flash(t){const a=$('alert');a.textContent=t;navigator.vibrate&&navigator.vibrate([150,100,150,100,150]);for(let i=0;i<5;i++){a.style.display='grid';await wait(220);a.style.display='none';await wait(150)}a.style.display='grid';await wait(700);a.style.display='none'}
+async function hack(){
+ line('> инициализация...');await wait(900);line('> соединение с устройством установлено',1);await wait(1100);
+ await flood(55);await bar('Обход защиты');await flood(45);
+ await flash('⚠ ВАШЕ УСТРОЙСТВО ВЗЛОМАНО');
+ line('!!! ДОСТУП ПОЛУЧЕН !!!',1);await wait(700);await bar('Копирование фотографий');await bar('Чтение переписок');
+ await flood(60);line('> найден скрытый файл: secret_2027.enc',1);await wait(1000);await bar('Расшифровка');
+ await flash('ОБНАРУЖЕНО СООБЩЕНИЕ');
+ line('> спокойно, это не вирус 🙂');await wait(1200);$('term').style.opacity=.25;$('btn').style.display='block'}
+hack();
+function music(){const a=new (window.AudioContext||window.webkitAudioContext)();
+ const n={C:261.6,D:293.7,E:329.6,F:349.2,G:392};
+ const song="E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4".split(' ');
+ (function play(){let t=a.currentTime+.1;
+  for(const s of song){const d=+s.slice(1)*.28;[1,4].forEach((m,i)=>{const o=a.createOscillator(),v=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=n[s[0]]*m;
+   v.gain.setValueAtTime(i?.04:.18,t);v.gain.exponentialRampToValueAtTime(.001,t+d*.95);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d)});t+=d}
+  setTimeout(play,(t-a.currentTime)*1000)})()}
+$('btn').onclick=async()=>{
+ music();mode='snow';['btn','term'].forEach(i=>$(i).style.display='none');$('card').style.display='block';
+  const el=$('card');el.style.display='block';
+ for(const [k,t] of SCENES){form(k);el.textContent=(k=='hny'&&NAME?NAME+', ':'')+t;await wait(3800)}
+ boom();setInterval(boom,700)};
+</script></body></html>
