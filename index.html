@@ -1,9 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Секретное сообщение</title>
-<meta name="claude:search" content="Новогодняя открытка-розыгрыш: сначала шуточный «взлом» в терминале, затем кнопка секретного сообщения, поздравление на разных языках, салют и музыка.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -23,32 +21,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #btn i:nth-of-type(3){right:34px;height:20px}
 #btn i:nth-of-type(3):after{background:radial-gradient(circle at 35% 30%,#fff,#1ea15a 35%,#05502a)}
 #card{position:fixed;left:0;right:0;bottom:8%;display:none;padding:0 24px;text-align:center;color:#ffd978;font:26px/1.4 Georgia,serif;text-shadow:0 0 16px #000}
-#letter{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:90%;max-width:440px;max-height:86%;overflow-y:auto;box-sizing:border-box;display:none;padding:28px 22px;text-align:center;background:#0b1538e8;border:1px solid #ffd97899;border-radius:18px;box-shadow:0 0 45px #ffd97855;color:#fff4d6;font:25px/1.5 'Marck Script',cursive}
-#letter p{margin:0 0 12px}
-#letter p.typing:after{content:'✒';margin-left:3px;color:#ffd978}
-#more{font:22px 'Marck Script',cursive;padding:8px 30px;border:1px solid #ffd978;border-radius:6px;background:none;color:#ffd978;visibility:hidden}
 </style></head><body>
 <canvas id="c"></canvas><div id="term"></div><div id="alert"></div>
 <button id="btn">Секретное<br>сообщение<i></i><i></i><i></i></button>
-<div id="card"></div><div id="letter"></div>
+<div id="card"></div>
 <script>
 // ===== МЕНЯЙ ЗДЕСЬ =====
 const NAME = "";  // имя получателя, например "Аня"
-// Письмо: каждый блок в [ ] это отдельная страница
-const LETTER = [
- ['И так…','Дорогая Варвара!','Поздравляю тебя с Новым годом!','Ещё раз пожелаю тебе счастья, денег, благополучия.'],
- ['Да, этот год выдался непростым, очень непростым, но следующий год, я уверен, будет проще.','Да и какие бы трудности ни встали у тебя на пути в новом году, ты всё пройдёшь: не силой, так умом, не умом, так силой.'],
- ['За прошедший год произошло очень много всего, хорошего и не очень,','но пусть все обиды и недопонимания остаются в старом году.','Ведь как Новый год встретишь, так его и проведёшь, а сидеть весь следующий год в обидах я не хочу.'],
- ['Прости за всё, Варвара!','Надеюсь, в следующем году мы так же продолжим общаться.','С Новым годом!!!']
-];
-async function letter(){const box=$('letter');dots=[];$('card').textContent='';box.style.display='block';
- box.textContent='';
- for(const t of LETTER.flat()){const p=document.createElement('p');p.className='typing';box.append(p);
-  for(const ch of Array.from(t)){p.textContent+=ch;box.scrollTop=box.scrollHeight;await wait('.,!?…:'.includes(ch)?200:42)}
-  p.className=''}
- const b=document.createElement('button');b.id='more';b.textContent='дальше';b.style.visibility='visible';box.append(b);box.scrollTop=box.scrollHeight;
- await new Promise(r=>b.onclick=r);
- box.style.display='none'}
 // Сцены: [фигура, подпись]
 const SCENES = [
  ['tree', 'Пусть в доме будет уютно'],
@@ -117,15 +96,15 @@ async function hack(){
  line('> спокойно, это не вирус 🙂');await wait(1200);$('term').style.opacity=.25;$('btn').style.display='block'}
 hack();
 function music(){const a=new (window.AudioContext||window.webkitAudioContext)();
- const n={g:196,a:220,b:246.9,C:261.6,D:293.7,E:329.6,F:349.2,G:392,A:440};
+ const n={C:261.6,D:293.7,E:329.6,F:349.2,G:392};
  const song="E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4".split(' ');
  (function play(){let t=a.currentTime+.1;
   for(const s of song){const d=+s.slice(1)*.28;[1,4].forEach((m,i)=>{const o=a.createOscillator(),v=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=n[s[0]]*m;
    v.gain.setValueAtTime(i?.04:.18,t);v.gain.exponentialRampToValueAtTime(.001,t+d*.95);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d)});t+=d}
   setTimeout(play,(t-a.currentTime)*1000)})()}
 $('btn').onclick=async()=>{
- music();mode='snow';['btn','term'].forEach(i=>$(i).style.display='none');$('card').style.display='block';
-  const el=$('card');el.style.display='block';
- for(const [k,t] of SCENES){if(k=='hny')await letter();form(k);el.textContent=(k=='hny'&&NAME?NAME+', ':'')+t;await wait(3800)}
+ music();mode='snow';['btn','term'].forEach(i=>$(i).style.display='none');
+ const el=$('card');el.style.display='block';
+ for(const [k,t] of SCENES){form(k);el.textContent=(k=='hny'&&NAME?NAME+', ':'')+t;await wait(3800)}
  boom();setInterval(boom,700)};
 </script></body></html>
