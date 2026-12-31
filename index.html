@@ -3,6 +3,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Секретное сообщение</title>
+<meta name="claude:search" content="Новогодняя открытка-розыгрыш: сначала шуточный «взлом» в терминале, затем кнопка секретного сообщения, поздравление на разных языках, салют и музыка.">
 <style>
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
@@ -33,7 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <script>
 // ===== МЕНЯЙ ЗДЕСЬ =====
 const NAME = "";  // имя получателя, например "Аня"
-// Письмо
+// Письмо: каждый блок в [ ] это отдельная страница
 const LETTER = [
  ['И так…','Дорогая Варвара!','Поздравляю тебя с Новым годом!','Ещё раз пожелаю тебе счастья, денег, благополучия.'],
  ['Да, этот год выдался непростым, очень непростым, но следующий год, я уверен, будет проще.','Да и какие бы трудности ни встали у тебя на пути в новом году, ты всё пройдёшь: не силой, так умом, не умом, так силой.'],
@@ -123,8 +124,8 @@ function music(){const a=new (window.AudioContext||window.webkitAudioContext)();
    v.gain.setValueAtTime(i?.04:.18,t);v.gain.exponentialRampToValueAtTime(.001,t+d*.95);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d)});t+=d}
   setTimeout(play,(t-a.currentTime)*1000)})()}
 $('btn').onclick=async()=>{
- music();mode='snow';['btn','term'].forEach(i=>$(i).style.display='none');
- const el=$('card');el.style.display='block';
+ music();mode='snow';['btn','term'].forEach(i=>$(i).style.display='none');$('card').style.display='block';
+  const el=$('card');el.style.display='block';
  for(const [k,t] of SCENES){if(k=='hny')await letter();form(k);el.textContent=(k=='hny'&&NAME?NAME+', ':'')+t;await wait(3800)}
  boom();setInterval(boom,700)};
 </script></body></html>
