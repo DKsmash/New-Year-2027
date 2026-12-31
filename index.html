@@ -44,7 +44,7 @@ const LETTER = [
 async function letter(){const box=$('letter');dots=[];$('card').textContent='';box.style.display='block';
  box.textContent='';
  for(const t of LETTER.flat()){const p=document.createElement('p');p.className='typing';box.append(p);
-  for(const ch of Array.from(t)){p.textContent+=ch;box.scrollTop=box.scrollHeight;await wait('.,!?…:'.includes(ch)?280:55)}
+  for(const ch of Array.from(t)){p.textContent+=ch;box.scrollTop=box.scrollHeight;await wait('.,!?…:'.includes(ch)?200:42)}
   p.className=''}
  const b=document.createElement('button');b.id='more';b.textContent='дальше';b.style.visibility='visible';box.append(b);box.scrollTop=box.scrollHeight;
  await new Promise(r=>b.onclick=r);
